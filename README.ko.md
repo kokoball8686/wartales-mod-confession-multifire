@@ -4,6 +4,11 @@
 
 야영(휴식) 1회에 고백이 여러 건 뜨고, 동료 물음표(?)를 차례로 처리할 수 있게 한다.
 
+> ## ✅ 신버전(Wartales v1.0.49836)에서도 정상 작동합니다
+>
+> 게임 본체가 **v1.0.49836 (Knights of Fardensa)** 로 갱신되며 HashLink 바이트코드가 **v4 → v7** 로 올라가 함수 `findex` 가 전면 재배치되었습니다. 본 모드는 신버전에서 **5개 대상 함수를 다시 특정**해 편집 바이트를 재도출한 **v1.10.0** 으로 재제작되었습니다.
+> (아래 §1~§3 과 과거 버전 이력(§7-1~§7-9)에 나오는 findex·op 번호는 **최초 작성 당시 구버전(v1.0.48274) 기준**입니다. 신버전 편집값은 **§4·§5·§6 및 §7-10** 에 기재합니다.)
+
 ## 설치 / 다운로드
 
 1. 이 저장소의 **Releases** 에서 최신 `confession-multifire.zip` 을 내려받는다.
@@ -11,13 +16,14 @@
 3. 목록에서 이 모드를 체크하고 **변경 적용** 을 누른다.
 4. 되돌리려면 WTMM에서 이 모드를 체크 해제한 뒤 **변경 적용** 을 누른다.
 
-> 환경: **WTMM 런처** · **Wartales v1.0.48274** · 모드 패키지 `confession-multifire.zip` (v1.9.1, id `legbreaker.confession-multifire`)
+> 환경: **WTMM 런처** · **Wartales v1.0.49836** · 모드 패키지 `confession-multifire.zip` (v1.10.0, id `legbreaker.confession-multifire`)
 
 ---
 
-> 대상 게임: **Wartales** (Shiro Games), v1.0.48274
-> 수정 대상: `hlboot.dat`(HashLink 바이트코드) → `world.camp.CampFire.onAfterRest` (findex **36622**)
-> ＋ **고백 자격 게이트 closure** (findex **58656**)
+> 대상 게임: **Wartales** (Shiro Games), v1.0.49836 (Knights of Fardensa) — 최초 작성은 v1.0.48274 (P2P)
+> 수정 대상: `hlboot.dat`(HashLink 바이트코드) → `world.camp.CampFire.onAfterRest` (findex **18221**, 구 36622)
+> ＋ **고백 자격 게이트 closure** (findex **56899**, 구 58656)
+> ＋ `st.player.Confession.getPending`(**56885**) / `removePending`(**56887**) / `giveGains`(**56929**) (구 22577 / 22579 / 22588)
 > 모드 파일: `mods_jackob\confession-multifire.zip`
 > 작성일: 2026-11-27 (37차 — 고백 다중 발동 v1.6.0: **자격 게이트 완화**)
 > 갱신일: 2026-11-28 (39차 — v1.7.0 C2(소비 측) 도입 → v1.8.0 무한루프 배포 → **v1.8.1 교정**, §7-4)
@@ -25,15 +31,18 @@
 > 갱신일: 2026-11-29 (41차 — v1.8.2 인게임 검증: 다중고백 성공. 단 **느낌표(!)도 연쇄발동** → 게이트 완화를 **물음표(?) 전용**으로 좁힘 → **v1.9.0**, §7-6)
 > 갱신일: 2026-11-29 (42차 — v1.9.0 save000→save001 인게임 검증: `?` 다중·`!` 단건 확인, 대기열 미적체. 장시간 휴식 후 `?` 정지 증상은 이번에 미재현, §7-7)
 > 갱신일: 2026-12-01 (56차 — **v1.9.1:** 다중발동에서 '적용(giveGains)'은 `getLast`, '소비(validatePending)'는 `getPending` 을 조회해 2번째 이벤트부터 대상이 어긋나던 문제를, `giveGains` 의 대상 해석을 **`getPending` 으로 정합**(1바이트 치환). **인게임 1차 확인: 별 문제 없음**, §7-9)
-> 관련 문서: 고백_다양성_조사.md · 작업일지.md §13-38(35차) / §13-39(36차) / §13-40(37차) / §13-42(39차) / §13-43(40차) / §13-44(41차) / §13-45(42차) / §13-60(56차)
+> 갱신일: 2026-12-11 (92차 — **v1.10.0: 신버전(v1.0.49836, Knights of Fardensa) 대응 재제작.** HL v4→v7·함수 전면 재배치로 5개 대상 함수를 재특정하고 편집 바이트를 재도출. 동작은 v1.9.1 과 동일. **인게임 정상 작동 확인** — §7-10·§9)
+> 관련 문서: 고백_다양성_조사.md · 작업일지.md §13-38(35차) / §13-39(36차) / §13-40(37차) / §13-42(39차) / §13-43(40차) / §13-44(41차) / §13-45(42차) / §13-60(56차) / §13-97·99·102(92차)
 
 본 문서는 **"휴식 1회당 고백이 1건만 뜨는 것"** 을 **"여러 건이 대기열에 적재되어 차례로 발동"** 되도록
 바꾸는 시도의 **설계·바이트 근거·검증** 을 기록한다.
 이전 시도(v1.4.0)가 **세이브 로드 무한로딩** 을 유발해 폐기되었고, v1.5.0에서 **백지 재설계(C1)** 를 했으나
-**휴식당 여전히 1건** 이었다(§3-1 진단). v1.6.0은 그 원인인 **자격 게이트(closure 58656)** 를 **완화**한다.
+**휴식당 여전히 1건** 이었다(§3-1 진단). v1.6.0은 그 원인인 **자격 게이트(closure 56899)** 를 **완화**한다.
 이후 v1.7.0은 대기열 **소비 측(C2: `getPending`/`removePending`)** 을 수정했고, v1.8.0 배포본에서 **프리징**
 (로드 후 조작 불가·BGM만 지속)이 발생해 v1.8.1에서 교정했으나 **프리징이 재발**했다. 진짜 원인은 **후방점프 대상에
 `OLabel`(루프 헤더)이 없어 HashLink JIT 의 루프 블록 확정(`seal_block_rec`)이 실패**한 것이었고, **v1.8.2에서 교정**했다(§7-4·§7-5).
+이후 v1.9.0 에서 느낌표(`!`) 연쇄발동을 제외하고(§7-6), v1.9.1 에서 '적용 대상'·'소비 대상'을 정합했으며(§7-9),
+**v1.10.0 에서 신버전(v1.0.49836, Knights of Fardensa) 대응**으로 재제작했다(§7-10).
 
 ---
 
@@ -42,17 +51,18 @@
 | 항목 | 내용 |
 |---|---|
 | 목적 | 야영(휴식) 1회 후, 대기 중인 고백이 **여러 건 생성**되어 동료 물음표(?)를 **차례로** 처리 가능하게 |
-| 바닐라 | `CampFire.onAfterRest` 가 휴식 1회당 `Confession.generate()` 를 **1회만** 호출 ＋ **자격 게이트(closure 58656)** 가 "최근 고백 후 2회 휴식" 쿨다운으로 같은 휴식 재발동을 차단 ＋ `getPending` 이 **logs 마지막 1건만** 반환 → 고백 최대 1건·연쇄 불가 |
-| 수정 (C1) | 휴식 경로에서 `generate()` 호출을 **3회로 확장** (op930 뒤에 동일 호출 2회 삽입) → 최대 **3건** 적재 |
-| 수정 (게이트) | 자격 게이트 op393 `OBool 7 0`(false) → **`ONot 7 1`(`!reg1`)** — `?`(일반형)는 `diff < 2`(같은 휴식)에서도 후보 통과, **`!`(개인퀘스트형)는 바닐라처럼 거부**(길이 불변 3바이트 치환) |
+| 바닐라 | `CampFire.onAfterRest` 가 휴식 1회당 `Confession.generate()` 를 **1회만** 호출 ＋ **자격 게이트(closure 56899, 구 58656)** 가 "최근 고백 후 2회 휴식" 쿨다운으로 같은 휴식 재발동을 차단 ＋ `getPending` 이 **logs 마지막 1건만** 반환 → 고백 최대 1건·연쇄 불가 |
+| 수정 (C1) | 휴식 경로에서 `generate()` 호출을 **3회로 확장** (op958 뒤에 동일 호출 2회 삽입, 구 op930) → 최대 **3건** 적재 |
+| 수정 (게이트) | 자격 게이트 op386 `OBool 7 0`(false) → **`ONot 7 1`(`!reg1`)** — `?`(일반형)는 `diff < 2`(같은 휴식)에서도 후보 통과, **`!`(개인퀘스트형)는 바닐라처럼 거부**(길이 불변 3바이트 치환). 구 op393 |
 | 수정 (C2) | (v1.7.0+) `getPending` = logs **뒤에서부터 첫 `!played`** 반환 / `removePending` = 그 **원소를 제거**(맨끝 `pop` 아님) — op수·길이 불변. 휴식 1회 다건을 **연쇄 소비** (§7-4) |
 | 수정 (v1.8.2) | 위 C2 루프의 **후방점프 대상을 `OLabel`(루프 헤더)로 재구성** — HashLink JIT 는 후방점프가 반드시 `OLabel` 을 향해야 함(바닐라 22,891개 전부 그러함). v1.8.1 프리징의 진짜 원인 교정 (§7-5) |
 | 수정 (v1.9.0) | **느낌표(`!`) 연쇄발동 제외.** 게이트 쿨다운 판정은 `?`·`!`가 공유하므로 완화를 `?` 전용으로 좁힘 — reg1(=arg, `!`=true)로 분기 (§7-6) |
-| 수정 (v1.9.1) | **'적용 대상'과 '소비 대상' 정합.** 다중발동에서 `validatePending`(소비)은 `getPending()`(뒤에서 첫 미소비)로, `giveGains`(적용)는 `getLast()`(맨 끝 고정)로 대상을 조회해 **2번째 이벤트부터 어긋났다** → `giveGains` 의 대상 해석을 **`getLast`(22575) → `getPending`(22577)** 로 1바이트 치환 (§7-9) |
+| 수정 (v1.9.1) | **'적용 대상'과 '소비 대상' 정합.** 다중발동에서 `validatePending`(소비)은 `getPending()`(뒤에서 첫 미소비)로, `giveGains`(적용)는 `getLast()`(맨 끝 고정)로 대상을 조회해 **2번째 이벤트부터 어긋났다** → `giveGains` 의 대상 해석을 **`getLast`(56883) → `getPending`(56885)** 로 1바이트 치환 (§7-9) |
+| 수정 (v1.10.0) | **신버전(v1.0.49836, Knights of Fardensa) 대응 재제작.** HL v4→v7 로 함수 `findex` 가 전면 재배치되어 5개 대상 함수를 재특정하고 편집 바이트를 재도출했다. **수정 동작(의미)은 v1.9.1 과 완전 동일.** HL v7 헤더의 `file_size`(오프셋 4) 갱신 필요 — 미갱신 시 게임 미실행(§9·§7-10) |
 | 손대지 않은 것 | `patchSaves()` · `validatePending()` · `generate()` 생성 로직 · `syncConf` 조회 — 계속 미접촉 |
 | 방식 | WTMM **바이너리 델타** `JACKOBBD1` (COPY/ADD, **길이 변경 가능**) — `hlboot.dat` 1개 파일만 변경 |
-| 파일 | `mods_jackob\confession-multifire.zip` (v1.9.1, `legbreaker.confession-multifire`) |
-| 결과 | C1+게이트: 휴식 1회 고백 **2건** 적재 실증 (§7) · v1.8.2: 무프리징·다중고백 성공 · v1.9.0: `!` 단건 + `?` 다중 인게임 확인 (§7-7) · **v1.9.1: 적용/소비 대상 정합 — 인게임 1차 확인 별 문제 없음 (2026-12-01)** |
+| 파일 | `mods_jackob\confession-multifire.zip` (v1.10.0, `legbreaker.confession-multifire`) |
+| 결과 | C1+게이트: 휴식 1회 고백 **2건** 적재 실증 (§7) · v1.8.2: 무프리징·다중고백 성공 · v1.9.0: `!` 단건 + `?` 다중 인게임 확인 (§7-7) · v1.9.1: 적용/소비 대상 정합 (§7-9) · **v1.10.0: 신버전 대응 재제작 — 인게임 정상 작동 확인 (2026-12-11) (§7-10)** |
 | 롤백 | WTMM에서 모드 체크 해제 후 **변경 적용** (vanilla 복원) |
 
 핵심 한 줄:
@@ -134,9 +144,9 @@ v1.5.0(C1: `generate` 3회)은 **호출 횟수를 늘렸는데도** 인게임에
 | save001 | 109 | — | — |
 | save002 | 113 | 4건 (rest 229/231/234/237, **모두 x1**) | **0건** |
 
-- **결론:** 호출 횟수와 무관하게 휴식당 1건 → **병목은 `generate` 내부의 자격 게이트**(closure 58656, `work/_g_55016.txt`).
-- 기제: `getTriggerableEvents`(findex 22583)가 게이트를 호출하고 **false면 후보 수집을 스킵** → `generate` op9~14에서 `length==0` → `null` 반환 → 생성 0건.
-- 게이트의 `diff = 현재 restNumber − 최근 고백 restNumber` 가 `Confession_RestRange` lower(**2**) 미만이면 op393에서 즉시 false →
+- **결론:** 호출 횟수와 무관하게 휴식당 1건 → **병목은 `generate` 내부의 자격 게이트**(closure 56899, 구 58656; `work/_conf49836_analysis.txt`).
+- 기제: `getTriggerableEvents`(신버전 findex **56900**, 구 22583)가 게이트를 호출하고 **false면 후보 수집을 스킵** → `generate` op9~14에서 `length==0` → `null` 반환 → 생성 0건.
+- 게이트의 `diff = 현재 restNumber − 최근 고백 restNumber` 가 `Confession_RestRange` lower(**2**) 미만이면 op386(구 393)에서 즉시 false →
   **1건 생성 직후 diff=0 → 이후 호출 전부 false** → 휴식당 1건 상한.
 
 ---
@@ -148,66 +158,70 @@ v1.5.0(C1: `generate` 3회)은 **호출 횟수를 늘렸는데도** 인게임에
 | 항목 | 값 |
 |---|---|
 | 함수 | `world.camp.CampFire.onAfterRest` |
-| findex | **36622** |
-| 형식 | `fun(1)->void`, `nregs=80`, `nops` **952 → 954** |
-| 호출처 | `generate`(findex 22584)의 **유일한 호출처** (`work/_callers_generate.txt`) |
-| ＋ 게이트 함수 | 고백 자격 closure `Confession.hx:498` 계열, findex **58656** (`fun->bool`, `nregs=63`, `nops=429`, `work/_g_55016.txt`) |
+| findex | **18221** (구 36622) |
+| 형식 | `fun(1)->void`, `nregs=82`, `nops` **980 → 982** (구 952 → 954) |
+| 호출처 | `generate`(신버전 findex **56904**, 구 22584)의 **유일한 호출처** |
+| ＋ 게이트 함수 | 고백 자격 closure (Confession 내부), findex **56899** (구 58656) (`fun->bool`, `nops=422`, `work/_conf49836_analysis.txt`) |
 
-### 4-2. 바닐라 시맨틱 (op930~951) — `CampFire.hx:2719~2726`
+### 4-2. 바닐라 시맨틱 (신버전 op958~979, 구 op930~951)
 
 ```
-op930: reg78 = Confession.generate()          ; :2719
-op931: if (reg78 == null) goto op951          ; :2720   ← 생성 실패면 리셋 생략
-op934: Progress.onConfession(reg24)           ; :2721   ← 전역 카운터 기준선 리셋
-op936~950: for (u in units) Unit.onConfession(u)   ; :2722~2723
-op951: ORet reg5                              ; :2726
+op958: reg80 = Confession.generate()          ; 휴식 경로 생성 호출 (1회)
+op959: if (reg80 == null) goto op979          ; 생성 실패면 리셋 생략
+op962: Progress.onConfession(reg25)           ; 전역 카운터 기준선 리셋
+op964~978: for (u in units) Unit.onConfession(u)   ; op964 = OLabel(루프 헤더)
+op979: ORet reg5
 ```
 
-- **`generate` 반환값(reg78)의 null 여부** 가 "카운터 기준선을 리셋할지"를 가른다.
+- **`generate` 반환값(reg80)의 null 여부** 가 "카운터 기준선을 리셋할지"를 가른다.
 
 ### 4-3. 편집 3곳 (바닐라 V → 패치 N)
 
 | # | 위치(파일 오프셋) | 변경 |
 |---|---|---|
-| ① | nops 필드 `8443614` | `83 B8` (952) → **`83 BA` (954)** |
-| ② | op930 끝 `8447107` (A) | **14바이트 삽입** — `generate` 호출 2회 |
-| ③ | debug+assigns 구간 `[8447174, 8447596)` | debug **954 엔트리** 재인코딩 + assigns `ASSIGN_POS ≥ 931` **+2 보정** |
+| ① | nops 필드 `0x8C204B` (9,183,307) | `83 D4` (980) → **`83 D6` (982)** |
+| ② | op958 끝 `0x8C2EBD` (A) | **14바이트 삽입** — `generate` 호출 2회 |
+| ③ | debug+assigns 구간 `[0x8C2F03, 0x8C3105)` | debug **982 엔트리** 재인코딩 + assigns `≥ op959` **+2 보정** |
 
 **② 삽입 바이트 (핵심):**
 
 ```
-19 11 C0 00 58 38 4F   19 11 C0 00 58 38 4F      (14바이트)
+19 11 C0 00 DE 48 51   19 11 C0 00 DE 48 51      (14바이트)
 ```
 
-- 원본 op930 의 인코딩은 `19 4E C0 00 58 38 4F` = `OCall1 dest=reg78, findex=22584, obj=reg79`.
-- 삽입본은 **`19 11 C0 00 58 38 4F`** = `OCall1 **dest=reg17**, findex=22584, obj=reg79`.
-  → **`obj`(reg79 = Confession 인스턴스)와 `findex`(22584)는 바닐라와 동일**, **목적지만 `reg78` → `reg17`** 로 바꾼 동일 호출.
+- 원본 op958 의 인코딩은 `19 50 C0 00 DE 48 51` = `OCall1 dest=reg80, findex=56904, obj=reg81`.
+- 삽입본은 **`19 11 C0 00 DE 48 51`** = `OCall1 **dest=reg17**, findex=56904, obj=reg81`.
+  → **`obj`(reg81 = Confession 인스턴스)와 `findex`(56904)는 바닐라와 동일**, **목적지만 `reg80` → `reg17`** 로 바꾼 동일 호출.
+- (구버전 대응값: 원본 `19 4E C0 00 58 38 4F`, 삽입 `19 11 C0 00 58 38 4F`, findex 22584 / obj reg79)
 
 ### 4-4. 편집 결과 (op 인덱스)
 
 ```
-op930: OCall1 reg78 = generate()     ← 바닐라 원본 그대로 (1번째 호출)
-op931: OCall1 reg17 = generate()     ← 삽입 (2번째 호출)
-op932: OCall1 reg17 = generate()     ← 삽입 (3번째 호출)
-op933: OJNull reg78 → op951          ← 바닐라 op931 그대로 (원본 reg78 을 검사)
+op958: OCall1 reg80 = generate()     ← 바닐라 원본 그대로 (1번째 호출)
+op959: OCall1 reg17 = generate()     ← 삽입 (2번째 호출)
+op960: OCall1 reg17 = generate()     ← 삽입 (3번째 호출)
+op961: OJNull reg80 → op981          ← 바닐라 op959 그대로 (원본 reg80 을 검사)
 ...
 ```
 
-### 4-5. 게이트 완화 (v1.6.0 → v1.9.0) — `op393 OBool 7 0 → ONot 7 1`(`!reg1`, `?` 전용)
+- 삽입으로 뒤따르는 op 2개가 밀려 전방점프 대상이 `op979 → op981` 로 이동하고, 삽입 지점 **이전**에 있던 전방점프 1개(`op951 OJAlways`)의 오프셋만 **27 → 29** 로 재배치된다(빌드 로그 `relocated jumps: 1`).
+- (구버전 대응값: `op930~933`, 원본 reg78, `OJNull → op951`)
 
-자격 게이트 closure(**findex 58656**, `fun(enum, bool)->bool`, `nregs=63`, `nops=429`, `work/_g_55016.txt`)의 판정 꼬리.
-게이트는 **같은 함수가 `arg`(=reg1, 2번째 인자 `bool`)로 두 경로를 가른다** — arg=true = **goal(`!`, 개인퀘스트형)** 수집(op41~135), arg=false = **일반(`?`)** 수집(op140~337). 이하 꼬리(op385~428)는 **두 경로가 공유**한다.
+### 4-5. 게이트 완화 (v1.6.0 → v1.9.0) — `op386 OBool 7 0 → ONot 7 1`(`!reg1`, `?` 전용) (구 op393)
+
+자격 게이트 closure(**findex 56899**, `fun(enum, bool)->bool`, `nregs=62`, `nops=422`, `work/_conf49836_gate.txt`)의 판정 꼬리.
+게이트는 **같은 함수가 `arg`(=reg1, 2번째 인자 `bool`)로 두 경로를 가른다** — arg=true = **goal(`!`, 개인퀘스트형)** 수집, arg=false = **일반(`?`)** 수집. 이하 판정 꼬리(op378~421)는 **두 경로가 공유**한다.
 
 ```
-op385~391  global 24681/24682 로 상·하한 선택(arg 로 분기), + nbRefusedGoals 보정
-op392      OJSGte 10 22 2     ; diff(reg10) >= lower(reg22) 이면 통과(=op395)
-op393      ONot 7 1           ; ★ reg7 = !reg1  →  arg==true(!)면 false, arg==false(?)면 true
-op394      ORet 7
-op395~419  확률 = (base + (100-base)*(diff-lower)/(upper-lower))/100
-op423      OCall0 → 랜덤
-op424      OJNotLt 54 61 2    ; prob >= rand → true(op427)
-op425      OBool 7 0 / op426 ORet 7   ; (확률 실패 → false) ← 미변경
-op427      OBool 7 1 / op428 ORet 7   ; true
+op378~384  global 25080/25081 로 상·하한 선택(arg 로 분기), + nbRefusedGoals 보정
+op385      OJSGte 10 22 2     ; diff(reg10) >= lower(reg22) 이면 통과(=op388)
+op386      ONot 7 1           ; ★ reg7 = !reg1  →  arg==true(!)면 false, arg==false(?)면 true
+op387      ORet 7
+op388~412  확률 = (base + (100-base)*(diff-lower)/(upper-lower))/100
+op416      OCall0 → 랜덤
+op417      OJNotLt 53 60 2    ; prob >= rand → true(op420)
+op418      OBool 7 0 / op419 ORet 7   ; (확률 실패 → false) ← 미변경
+op420      OBool 7 1 / op421 ORet 7   ; true
 ```
 
 - **v1.6.0~v1.8.2 = `OBool 7 1`**(reg7 항상 true). `!`·`?`가 같은 early-return 을 쓰므로 **둘 다** 열려 `!`까지 연쇄발동됐다(§7-6).
@@ -215,8 +229,8 @@ op427      OBool 7 1 / op428 ORet 7   ; true
   - `arg==true`(**`!`**) → reg7=`false` = **바닐라와 동일하게 거부**(개인퀘스트형은 휴식당 1건 제한 유지)
   - `arg==false`(**`?`**) → reg7=`true` = **쿨다운 무시**(다중발동 유지)
 - 효과: `diff < 2`(같은 휴식 포함)에서도 **`?` 후보만 통과** → `generate` 가 후보를 얻어 **다건 생성** 가능. `!`는 완화 대상에서 **제외**.
-- **길이 불변(3바이트 치환)** → 점프 오프셋·debug·assigns **무영향**. op425(확률 실패 경로)는 **false 그대로** 유지.
-- 편집 위치: 파일 오프셋 **`0x1017FC1`** 3바이트 `03 07 00`(OBool 7 0) → `15 07 01`(ONot 7 1).
+- **길이 불변(3바이트 치환)** → 점프 오프셋·debug·assigns **무영향**. op418(확률 실패 경로)는 **false 그대로** 유지.
+- 편집 위치: 파일 오프셋 **`0x11C61D7`** 3바이트 `03 07 00`(OBool 7 0) → `15 07 01`(ONot 7 1). (구버전 대응: `0x1017FC1`, op393)
 - reg1 안전성: 게이트 본문 **전 구간에서 reg1 은 기록되지 않는 읽기전용 인자**(두 도구로 확인).
 
 > 트레이드오프: `diff < 2` 에서 `?`는 **확률 판정 없이 즉시 통과**한다(휴식 연속 발동 허용). 상한은 여전히
@@ -228,55 +242,56 @@ op427      OBool 7 1 / op428 ORet 7   ; true
 
 | 동작 | 함수 | 대상 해석 |
 |---|---|---|
-| 소비(마킹) | `validatePending`(22580) → `getPending` | `getPending()` = logs **뒤에서 첫 `!played`** |
-| 적용(효과) | `giveGains`(22588, func#55047) | 바닐라는 `getLast()` = logs **맨 끝 고정** ← **어긋남의 원인** |
+| 소비(마킹) | `validatePending`(**56888**) → `getPending`(**56885**) | `getPending()` = logs **뒤에서 첫 `!played`** |
+| 적용(효과) | `giveGains`(**56929**) | 바닐라는 `getLast()`(**56883**) = logs **맨 끝 고정** ← **어긋남의 원인** |
 
 - 즉 2번째 이벤트부터 **"효과는 C 에, 소비 마킹은 B 에"** 적용된다. 바닐라(휴식당 1건)에서는 `getPending==getLast` 라 문제가 없다(C2 도입 이후 생김).
-- `giveGains` 의 target 해석 경로(op41)가 `getLast(22575)` 를 호출한다:
+- `giveGains` 의 target 해석 경로(op41)가 `getLast(56883)` 를 호출한다:
 
 ```
-op41  OCall1 25 22575 26      ; reg25 = st.player.Confession.getLast()
+op41  OCall1 25 56883 26      ; reg25 = st.player.Confession.getLast()
 op43  OJNull 25 27 -> op71    ; null 이면 choices[?].target fallback
 op45  OField 23 25 2          ; ... = reg25.target
 ```
-- 편집: findex operand **4바이트 중 마지막 1바이트**만 치환 — `enc_index(22575)`=`C0 00 58 2F`, `enc_index(22577)`=`C0 00 58 31`.
-  - 파일 오프셋 **`0x101B5FA`** 1바이트 `2F` → **`31`** (**길이 보존**).
+- 편집: findex operand **4바이트 중 마지막 1바이트**만 치환 — `enc_index(56883)`=`C0 00 DE 33`, `enc_index(56885)`=`C0 00 DE 35`.
+  - 파일 오프셋 **`0x11C9BD4`** 1바이트 `33` → **`35`** (**길이 보존**). (구버전 대응: `enc_index(22575)`=`C0 00 58 2F`/`enc_index(22577)`=`C0 00 58 31`, 오프셋 `0x101B5FA`)
 - 효과: `giveGains` 의 적용 대상이 `validatePending` 의 소비 대상과 **항상 동일**해진다. 바닐라 휴식당 1건에서는 `getPending==getLast` 이므로 **동작 완전 불변**.
-- 검증: 빌드측에서 `giveGains` 는 op41 만 바뀌고(`p2`=22577) 나머지 op/debug/assigns 전부 불변임을 assert. 프로브(`work/_probe_gg_target.py`)로 치환 지점·길이보존 확정.
+- 검증: 빌드측에서 `giveGains` 는 op41 만 바뀌고(`p2`=56885) 나머지 op/debug/assigns 전부 불변임을 assert. 프로브(`work/_dump_givegains.py`)로 치환 지점·길이보존 확정.
 
 ---
 
 ## 5. 안전 근거 (왜 깨지지 않는가)
 
-### 5-1. 삽입 호출이 `reg78` 을 덮지 않는다
+### 5-1. 삽입 호출이 `reg80` 을 덮지 않는다
 
-- 바닐라 op930 은 결과를 **reg78** 에 넣고, op931(`OJNull reg78`)이 **그 값의 null 여부** 로 분기한다.
-- 삽입한 두 호출은 **reg17** 에 결과를 넣는다 → **reg78 불변** → `if(reg78 == null)` 시맨틱 **완전 보존**.
-- **reg17 안전성(실측)**: reg17 은 이 함수에서 **임시 스크래치** 로만 쓰인다. 마지막 사용은 **op907**(`OGetArray`→`OUnsafeCast`),
-  다음 사용은 **op945**(본문 2722 루프). 삽입 지점(op930~op931 사이)에서 **reg17 은 완전히 dead** → 덮어써도 무해.
-  (`f['ops']` 에서 p1/p2/p3 == 17 인 op 전수 확인: op907 다음이 op945)
+- 바닐라 op958 은 결과를 **reg80** 에 넣고, op959(`OJNull reg80`)가 **그 값의 null 여부** 로 분기한다.
+- 삽입한 두 호출은 **reg17** 에 결과를 넣는다 → **reg80 불변** → `if(reg80 == null)` 시맨틱 **완전 보존**.
+- **reg17 안전성(실측)**: reg17 은 이 함수에서 **임시 스크래치** 로만 쓰인다. 마지막 사용은 **op934~935**(`OGetArray`→`OUnsafeCast`),
+  다음 사용은 **op973~974**(`OGetArray`→`OUnsafeCast`). 삽입 지점(op958~op959 사이)에서 **reg17 은 완전히 dead** → 덮어써도 무해.
+  (`f['ops']` 에서 p1/p2/p3 == 17 인 op 전수 확인: op935 다음이 op973)
+  (구버전 대응: reg78 / op930 / op931 / op907 다음이 op945)
 
 ### 5-2. 반복 호출이 **서로 다른** 고백을 만든다 (중복 방지 내장)
 
-`generate`(22584) → `tryCreateConfession`(22586) 의 후보 선택 루프(`Confession.hx:413~418`):
+`generate`(**56904**, 구 22584) → `tryCreateConfession`(**56909**, 구 22586) 의 후보 선택 루프(`Confession.hx:436~440`, 구 413~418):
 
 ```
 pickWeight 로 1개 추출 → 배열에서 remove → hasLoggedDialog(confId) 이면 skip
 ```
 
-- `hasLoggedDialog`(findex 22582, `Confession.hx:179~183`)는 **`this.logs` 최근 `Confession_DialogLockCount`(=6)건** 안에
+- `hasLoggedDialog`(findex **56890**, 구 22582, `Confession.hx:197~201`, 구 179~183)는 **`this.logs` 최근 `Confession_DialogLockCount`(=6)건** 안에
   같은 `confID` 가 있는지 검사한다.
-- 1번째 `generate` 가 만든 고백은 즉시 `logs.push`(generate op242~244) 되므로,
+- 1번째 `generate` 가 만든 고백은 즉시 `logs.push`(generate **op229~231**, 구 op242~244) 되므로,
   **2·3번째 호출은 그 고백을 후보에서 배제**하고 **다른 고백**을 뽑는다.
 - → 호출 3회 = **서로 다른 고백 최대 3건** (후보가 부족하면 그만큼 적게). `while` 같은 무한 루프가 아니다.
 
-### 5-3. 소비/리셋 로직은 바닐라 그대로
+### 5-3. 소비/리셋 로직 (소비 측만 C2 로 변경 — §7-4)
 
-- `logs` 적재 순서·소비(`getPending`=`마지막 unplayed`, `removePending`=`pop`)·`onConfession` 리셋 **모두 불변**.
-- `generate` 는 호출당 **0 또는 1건**(op142/op237 → op241 null-check) → **유한**.
+- `logs` 적재 순서·`onConfession` 리셋 경로는 **바닐라 그대로**. 소비 측(`getPending`/`removePending`)만 C2(v1.7.0+)에서 **길이 불변**으로 재작성했다(§7-4).
+- `generate` 는 호출당 **0 또는 1건**(op132/op224 → op228 null-check, 구 op142/op237 → op241) → **유한**.
 - 따라서 v1.4.0의 ① pending 무한 적재, ② 최핫 경로 재작성 **둘 다 발생하지 않는다.**
 
-> ⚠ 남은 리스크: `onConfession`(전역 리셋)은 **첫 호출 결과(reg78) 기준으로 1회만** 실행된다.
+> ⚠ 남은 리스크: `onConfession`(전역 리셋)은 **첫 호출 결과(reg80, 구 reg78) 기준으로 1회만** 실행된다.
 > 3건이 모두 소비되기 전에 다음 휴식이 오면 카운터 기준선이 이미 리셋된 상태로 굴러갈 수 있다(설계상 의도된 트레이드오프).
 > **인게임 검증 항목**(§7)으로 확인한다.
 
@@ -300,47 +315,56 @@ segment*     kind=0 COPY [u64 offset, u32 length]  (offset monotonic)
              kind=1 ADD  [u32 length, literal bytes]
 ```
 
-- 본 델타: **11 세그먼트** (COPY/ADD 교차), `924 bytes`.
+- 본 델타: **21 세그먼트** (COPY/ADD 교차), `1,237 bytes`.
 
 ### 6-2. 검증 (4중)
 
-**빌드측 (`work/_v16_build.py`)**
+**빌드측 (`work/_conf49836_build.py`)**
 
 | 검증 | 내용 | 결과 |
 |---|---|---|
-| VERIFY-1 | 새 파일 재파싱 무결성 — 게이트 op393=`OBool 7 1`, onAfterRest `nops=954`, ops(930~933)/regs/debug/assigns 정확, **나머지 함수 전부 불변** | OK |
+| VERIFY-1 | 새 파일 재파싱 무결성 — 게이트 op386=`ONot 7 1`, onAfterRest `nops=982`, ops(958~961)/regs/debug/assigns 정확, **나머지 함수 전부 불변** | OK |
 | VERIFY-2 | V/N 바이트 diff 가 **정확히 편집 구간에만** 존재 (nops 필드 + 게이트 1바이트 + 재배치 점프 + 삽입/debug/assigns) | OK |
-| VERIFY-3 | WTMM 모델(COPY/ADD) 재조립 == N | OK |
-| VERIFY-3b | WTMM의 edit 분해 + `MergeBinaryEdits` + `ApplyBaselineEdits` 재현 == N | OK |
+| VERIFY-3 | 런처 모델(COPY/ADD) 재조립 == N | OK |
+| VERIFY-3b | 런처의 edit 분해 + `MergeBinaryEdits` + `ApplyBaselineEdits` 재현 == N | OK |
 
-**빌드 출력 (v1.6.0)**
+**빌드 출력 (v1.10.0)**
 
 ```
-gate edit: op393 @ file 0x1017FC1  OBool 7 0 -> OBool 7 1
-assigns: n=49 [8447359,8447596) len=237
-INS1 = 7 bytes x 2
-relocated jumps: 1   (op923 OJAlways off 27 -> 29, target op951 -> op953)
-new_debug len=472 (old=185)
-len(V)=19250939  len(N)=19251240  delta=301
-VERIFY-1 OK / VERIFY-2 OK / VERIFY-3 OK / VERIFY-3b OK
-jbd len: 924  segments: 11
+vanilla: nfunctions=62548  ints[:10]=[1, 16, 255, 8, 24, 0, 28, 9, 10, 65536]
+gate edit: op386 @ file 0x11C61D7  OBool 7 0 -> ONot 7 1  (!reg1)
+gate func=56899 vs onAfterRest func=18221
+getPending patch: func=56885 @ file [0x11C55EC,0x11C5637) len=75
+removePending patch: func=56887 @ file [0x11C56E4,0x11C570E) len=42
+giveGains: func=56929 op41 @ file 0x11C9BD4  getLast(56883) -> getPending(56885) (1 byte)
+assigns: n=49 [9187258,9187589) len=331
+relocated jumps: 1
+  op951  OJAlways  off 27 -> 29  (op979 -> op981)
+new_debug len=478 (old=183)
+assigns shifted: 2  new len: 331
+len(V)=21730075  len(N)=21730384  delta=309  file_size 21730075->21730384
+VERIFY-1 OK / VERIFY-2 OK (128 allowed bytes)
+jbd len: 1237  segments: 21
+VERIFY-3 OK / VERIFY-3b OK
+sha256(V) = 6316fe3d03b938dd75b8e05f235862bc198ee9dba030806143f1eb6073a4a7be
+sha256(N) = 8d8014a21d7e2a4a70f82fd5afc3efb885a8ec9eed5985b6927052605994acfd
 ```
 
 | 항목 | 값 |
 |---|---|
-| `len(V)` → `len(N)` | `19,250,939` → `19,251,240` (**+301**) |
-| `sha256(V)` | `CE218FEB545EDA03A242FFBF2850B68963230D7108FF58C270869631577A60CE` |
-| `sha256(N)` | `65D671C201D29A937151F0F4294A68C480AA5E5F47832A62B50684081067F67D` |
-| ZIP 크기 | `2,307 bytes` |
+| `len(V)` → `len(N)` | `21,730,075` → `21,730,384` (**+309**) |
+| `sha256(V)` | `6316FE3D03B938DD75B8E05F235862BC198EE9DBA030806143F1EB6073A4A7BE` |
+| `sha256(N)` | `8D8014A21D7E2A4A70F82FD5AFC3EFB885A8EC9EED5985B6927052605994ACFD` |
+| ZIP 크기 | `3,753 bytes` |
 
-### 6-3. 모드 (WTMM v1.9.0)
+### 6-3. 모드 (WTMM v1.10.0)
 
 | 항목 | 값 |
 |---|---|
 | 파일 | `mods_jackob\confession-multifire.zip` |
 | manifest `id` | `legbreaker.confession-multifire` |
 | manifest `name` | **고백_다중발동** |
-| manifest `version` | `1.9.0` |
+| manifest `version` | `1.10.0` |
 | patch | `patches/hlboot.jbd` (JACKOBBD1) |
 | zip 엔트리 | `manifest.json`, `patches/hlboot.jbd`, `README.txt` |
 
@@ -625,6 +649,57 @@ v1.8.2 배포본을 사용자가 직접 플레이한 결과 **다중고백(물�
 
 **상태**: 정적 검증 완료. 인게임 1차 확인 완료 — **별 문제 없음**(2026-12-01). 다중발동(`?` 2건 이상)/55차 "이벤트 미종료" 재현 시 재보고 대기.
 
+### 7-10. v1.10.0 — 신버전(v1.0.49836, Knights of Fardensa) 대응 재제작
+
+게임 본체가 **v1.0.49836** 로 갱신되며 HashLink 바이트코드가 **v4 → v7** 로 올라가 함수 `findex` 가 **전면 재배치**되었고, 각 함수 ops 뒤·debug 앞에 **per-function `lname`(UINDEX) 1바이트**가 추가되었다. 본 모드는 **5개 대상 함수를 다시 특정**해 편집 바이트를 재도출한 **v1.10.0** 으로 재제작했다. **수정 동작(의미)은 v1.9.1 과 완전 동일**하다.
+
+**신버전 findex 매핑 (구 → 신)**
+
+| 함수 | 구 findex | 신 findex |
+|---|---|---|
+| `CampFire.onAfterRest` | 36622 | **18221** |
+| 고백 자격 게이트 closure | 58656 | **56899** |
+| `Confession.getLast` | 22575 | **56883** |
+| `Confession.getPending` | 22577 | **56885** |
+| `Confession.removePending` | 22579 | **56887** |
+| `Confession.validatePending` | 22580 | **56888** |
+| `Confession.hasLoggedDialog` | 22582 | **56890** |
+| `Confession.getTriggerableEvents` | 22583 | **56900** |
+| `Confession.generate` | 22584 | **56904** |
+| `Confession.tryCreateConfession` | 22586 | **56909** |
+| `Confession.giveGains` | 22588 | **56929** |
+
+**바닐라 값 변화 (구 → 신)**
+
+| 항목 | 구버전 | 신버전 |
+|---|---|---|
+| `ints[:10]` | `[1, 0, 28, 9, …]` (값1=idx0 / 값0=idx1) | `[1, 16, 255, 8, 24, 0, 28, 9, 10, 65536]` (값1=**idx0** / 값0=**idx5**) |
+| `onAfterRest` nops / nregs | 952 / 80 | 980 / 82 |
+| 게이트 nops / nregs | 429 / 63 | 422 / 62 |
+| 게이트 쿨다운 op | op393 | **op386** (시프트 −7) |
+| 게이트 완화 파일오프셋 | `0x1017FC1` | **`0x11C61D7`** |
+| `giveGains` 치환 파일오프셋 | `0x101B5FA` | **`0x11C9BD4`** |
+
+**HL v7 함정 — 헤더 `file_size`(오프셋 4)**
+
+- 신버전 `hlboot.dat` 는 HL **v7** 헤더다: `"HLB"(3) + version(1) + file_size(i32, 오프셋 4) + build_id(16)`.
+- 삽입(+14바이트, 최종 net **+309**)으로 파일 길이가 늘면 **오프셋 4 의 `file_size` 를 반드시 갱신**해야 한다. **미갱신 시 게임이 실행되지 않는다.**
+- 빌더가 자동 갱신한다: `file_size 21730075 -> 21730384` (§6-2 빌드 출력).
+- HL v7 의 **per-function `lname`(UINDEX)** 및 assign 엔트리의 `cc`(`cc+1`) 필드 추가도 debug/assigns 재작성 시 함께 반영해야 한다.
+
+**결과**
+
+| 항목 | 값 |
+|---|---|
+| 빌더 | `work\_conf49836_build.py` (VER=**1.10.0**) |
+| `sha256(V)` | `6316FE3D03B938DD75B8E05F235862BC198EE9DBA030806143F1EB6073A4A7BE` |
+| `sha256(N)` | `8D8014A21D7E2A4A70F82FD5AFC3EFB885A8EC9EED5985B6927052605994ACFD` |
+| `len(V)` → `len(N)` | `21,730,075` → `21,730,384` (**+309**) |
+| jbd | `1,237 bytes`, 21 세그먼트 |
+| ZIP | `mods_jackob\confession-multifire.zip` (**3,753 bytes**, v1.10.0) |
+
+**인게임 검증**: 신버전에서 **정상 작동 확인**(2026-12-11) — `!` 단건 유지 · `?` 다중발동 · 세이브 로드 정상. 수정 동작은 v1.9.1(§7-9)과 동일.
+
 ---
 
 ## 8. 안전성 / 롤백
@@ -633,7 +708,7 @@ v1.8.2 배포본을 사용자가 직접 플레이한 결과 **다중고백(물�
 2. **소비 측 접촉(C2) = v1.7.0 주의점.** v1.6.0까지는 소비 로직을 손대지 않았으나, 연쇄 발동을 위해 v1.7.0이 `getPending`/`removePending` 을 **길이 불변**으로 재작성했다. `patchSaves`/`syncConf`/`validatePending` 은 계속 미접촉. → 소비 측은 **최핫 경로**이므로 **바이트 단위 SHA 검증이 필수**(v1.8.0 프리징이 바로 이 지점의 상수 인덱스 인코딩 실수였다, §7-4).
 3. **유한성.** 호출당 0/1건, 총 3회 → pending 무한 적재 없음. 게이트 완화로도 상한(3건) 불변.
 4. **적용 안전장치.** JACKOBBD1 헤더에 **baseline SHA-256** 포함 → 다른 버전엔 적용 거부.
-5. **백업/롤백.** WTMM에서 모드를 **체크 해제한 뒤 변경 적용** 하면 vanilla(`CE218FEB…`)로 복원.
+5. **백업/롤백.** WTMM에서 모드를 **체크 해제한 뒤 변경 적용** 하면 vanilla(`6316FE3D…`)로 복원.
 
 ---
 
@@ -661,6 +736,10 @@ v1.8.2 배포본을 사용자가 직접 플레이한 결과 **다중고백(물�
   소비(`validatePending`)와 적용(`giveGains`)가 **서로 다른 getter**(`getPending` vs `getLast`)로 대상 원소를 조회하면, 다중 적재 시 **2번째부터 조용히 어긋난다**
   (바닐라 1건에서는 두 getter 가 동일해 드러나지 않음). → 다중화 패치에서는 **"조회하는 쪽이 몇 개이고, 그들이 같은 원소를 보나"를 먼저 대조**한다(v1.9.1, §7-9).
 - **길이 보존 치환의 실무 팁.** findex 는 varint 인데, 값이 같은 자리수 구간(`0x2000~0x3FFF` 등 4바이트 형태)이면 **뒤 16비트만 달라** 마지막 1바이트만 바꿔도 된다.
+- **게임 업데이트로 HL 바이트코드 버전이 오르면 `findex` 가 전면 재배치된다.** v4→v7 에서 함수 번호가 통째로 바뀌어(예: `onAfterRest` 36622→18221) 기존 findex·오프셋이 **전부 무효**가 된다 →
+  버전이 오르면 **5개 대상 함수를 이름(`owner`)으로 재특정**하고 편집 바이트를 처음부터 재도출해야 한다(§7-10).
+- **HL v7 헤더의 `file_size`(오프셋 4)를 갱신하지 않으면 게임이 실행되지 않는다.** 삽입으로 파일이 길어지면 반드시 헤더의 `file_size` 를 새 길이로 써야 한다(§7-10, `21730075 → 21730384`).
+  추가로 HL v7 은 per-function `lname`(UINDEX) 과 assign `cc` 필드가 붙어, debug/assigns 재인코딩 시 이를 함께 반영해야 한다.
 
 ---
 
@@ -668,34 +747,45 @@ v1.8.2 배포본을 사용자가 직접 플레이한 결과 **다중고백(물�
 
 | 파일 | 설명 |
 |---|---|
-| `mods_jackob\confession-multifire.zip` | **최종 모드** (v1.9.1, C1 + 게이트 완화(`?` 전용 `ONot`) + C2 + 루프 헤더 OLabel + **C2b giveGains 적용대상 정합**) |
-| `work\_v16_build.py` | 빌더 — 게이트 1바이트 치환 + C1 삽입 + 점프 재배치 + JACKOBBD1 델타 + 4중 검증 + ZIP |
+| `mods_jackob\confession-multifire.zip` | **최종 모드** (v1.10.0, 신버전 v1.0.49836 대응) — C1 + 게이트 완화(`?` 전용 `ONot`) + C2 + 루프 헤더 OLabel + **C2b giveGains 적용대상 정합**. 동작은 v1.9.1 과 동일 |
+| (구버전 릴리스 v1.9.1) | 구버전(v1.0.48274) 최종 모드 — 신버전에서는 사용 불가 |
+| `work\_conf49836_build.py` | **최종 빌더** (v1.10.0, 신버전 대응) — 5개 함수 이름으로 재특정 + 게이트 치환 + C1 삽입 + C2/C2b + 점프 재배치 + HL v7 `file_size` 갱신 + JACKOBBD1 + 4중 검증 + ZIP (VER=**1.10.0**) |
+| `work\_conf49836_hlboot_patched.dat` | v1.10.0 패치본 N (SHA = `8d8014a2…94acfd`) |
+| `work\_conf49836_delta.jbd` | JACKOBBD1 델타 (1237 bytes, 21 segments) |
+| `work\_conf49836_analysis.py` / `_conf49836_analysis.txt` | 신버전 대상 함수·게이트 후보·`ints`/오프셋 분석 (§3-1·§4) |
+| `work\_conf49836_names.py` | 신버전 함수명(`owner`) → findex 조회 (§7-10 매핑) |
+| `work\_conf49836_dump.py` / `_conf49836_offsets.py` | 신버전 함수 op 덤프 / 파일 오프셋 산출 |
+| `work\_conf49836_docprobe.py` / `_conf49836_docprobe2.py` | §4~§5 정본 수치 추출 (op 인덱스·nregs·파일오프셋·reg liveness) |
+| `work\_conf49836_gate.txt` | 자격 게이트 closure(**56899**) 디스어셈블 (§4-5) |
+| `work\_conf49836_onAfterRest.txt` / `_conf49836_getPending.txt` / `_conf49836_removePending.txt` / `_conf49836_giveGains.txt` | 신버전 대상 함수별 디스어셈블 |
+| `work\_conf49836_getLast.txt` / `_conf49836_validatePending.txt` / `_conf49836_getTriggerableEvents.txt` | 신버전 참조 함수 디스어셈블 |
+| `work\_v16_build.py` | 빌더 (구버전 v1.6.0) — 게이트 1바이트 치환 + C1 삽입 + 점프 재배치 + JACKOBBD1 델타 + 4중 검증 + ZIP |
 | `work\_v16_hlboot_patched.dat` | 패치본 N (N SHA = `65D671C2…7F67D`) — v1.6.0 = C2off |
 | `work\_v16_delta.jbd` | JACKOBBD1 델타 (924 bytes, 11 segments) |
 | `work\_v17_build.py` | 빌더 (v1.8.2) — 게이트 치환 + C1 삽입 + C2(`getPending`/`removePending`) 재작성 + **루프 헤더 OLabel + `assert ops[6]=="OLabel"`** + 상수 인덱스 값 assert + JACKOBBD1 + ZIP (VER=**1.8.2**) |
 | `work\_v17_hlboot_patched.dat` | v1.8.1 패치본 (C2 정상이나 **후방점프 OLabel 위반 → 프리징**, SHA = `b3412353…`) |
 | `work\_v18_hlboot_patched.dat` | v1.8.2 정상 빌드 (루프 헤더 OLabel 재구성, SHA = `16bd652f…`) |
-| `work\_v19_build.py` | **최종 빌더** (v1.9.0) — 게이트를 **`ONot 7 1`(`!reg1`)** 로 수정(`?` 전용) + C1 + C2 + 루프 헤더 OLabel + JACKOBBD1 + 4중 검증 + ZIP (VER=**1.9.0**) |
+| `work\_v19_build.py` | 빌더 (구버전 v1.9.0) — 게이트를 **`ONot 7 1`(`!reg1`)** 로 수정(`?` 전용) + C1 + C2 + 루프 헤더 OLabel + JACKOBBD1 + 4중 검증 + ZIP (VER=**1.9.0**) |
 | `work\_v19_hlboot_patched.dat` | v1.9.0 패치본 N (SHA = `185daab6…5baf`) |
 | `work\_v19_delta.jbd` | JACKOBBD1 델타 (1094 bytes, 17 segments) |
 | `work\_v19_gate_verify.py` | 게이트편집 검증 — op393 바이트/길이/reg1 미기록 교차확인 (§7-6) |
-| `work\_v191_build.py` | **최종 빌더** (v1.9.1) — v1.9.0 + **C2b(giveGains op41 `getLast`→`getPending` 1바이트 치환)** + JACKOBBD1 + 4중 검증 + ZIP (VER=**1.9.1**) |
+| `work\_v191_build.py` | 빌더 (구버전 v1.9.1) — v1.9.0 + **C2b(giveGains op41 `getLast`→`getPending` 1바이트 치환)** + JACKOBBD1 + 4중 검증 + ZIP (VER=**1.9.1**) |
 | `work\_v191_hlboot_patched.dat` | v1.9.1 패치본 N (SHA = `eedda134…d9c817`) |
 | `work\_v191_delta.jbd` | JACKOBBD1 델타 (1113 bytes, 19 segments) |
-| `work\_probe_gg_target.py` / `_dump_givegains.py` | `giveGains`(22588) 의 `getLast`/`getPending` 참조 op41 확정 + 치환 지점(0x101B5FA) 길이보존 검증 (§7-9) |
+| `work\_probe_gg_target.py` / `_dump_givegains.py` | (구버전) `giveGains`(22588) 의 `getLast`/`getPending` 참조 op41 확정 + 치환 지점(0x101B5FA) 길이보존 검증 (§7-9) |
 | `work\_now_bjump_v18.py` | 후방점프 전수 스캔 — VAN/v17/v18 의 모든 후방점프가 `OLabel` 을 향하는지 검증 (§7-5) |
 | `work\_v17_zipcheck.py` / `_gt_out.txt` | 배포 ZIP별 델타 result SHA·manifest 판정 / 5종(vanilla·v16·v17·v18·inst) getPending ground truth |
 | `work\_diag_build.py` / `_diag_parse.py` | 진단 패치(호출 20회) 빌더 / save001·save002 로그 대조(§3-1) |
 | `work\_c1_build.py` / `_c1_verify.py` | v1.5.0 빌더 / E2E 검증 (참고) |
 | `work\_hlb_enc.py` / `tools\hlb.py` / `tools\hlbc\hlbc.exe` | op 인코더 / hlboot 파서 / hlbc 디스어셈블러(소스라인 주석) |
-| `work\_v2_onafterrest.txt` | 바닐라 onAfterRest 디스어셈블 (op0~951) |
-| `work\_g_55016.txt` | 자격 게이트 closure(58656) 디스어셈블 (op0~428) |
-| `work\_g_generate.txt` | `generate`(22584) 디스어셈블 |
+| `work\_v2_onafterrest.txt` | (구버전) 바닐라 onAfterRest 디스어셈블 (op0~951) |
+| `work\_g_55016.txt` | (구버전) 자격 게이트 closure(58656) 디스어셈블 (op0~428) |
+| `work\_g_generate.txt` | (구버전) `generate`(22584) 디스어셈블 |
 | `work\constant.json` | `Confession_RestRange = [2,3]/0.5` (게이트 하한 근거) |
-| `work\_d_hasLoggedDialog.txt` | `hasLoggedDialog`(22582) — 중복 차단 근거 |
+| `work\_d_hasLoggedDialog.txt` | (구버전) `hasLoggedDialog`(22582) — 중복 차단 근거 |
 | `work\_callers_generate.txt` | `generate` 호출처 = `onAfterRest` 확정 |
 | Documents\고백_다양성_조사.md | 35차 — 고백 다양성 저하 원인 규명(배경) |
-| Documents\작업일지.md | §13-38(35차) / §13-39(36차) / §13-40(37차) / §13-42(39차) / §13-43(40차) / §13-44(41차) / §13-45(42차) / §13-60(56차) |
+| Documents\작업일지.md | §13-38(35차) / §13-39(36차) / §13-40(37차) / §13-42(39차) / §13-43(40차) / §13-44(41차) / §13-45(42차) / §13-60(56차) / §13-97·99·102(92차 신버전 대응) |
 
 ---
 
@@ -705,3 +795,4 @@ v1.8.2 배포본을 사용자가 직접 플레이한 결과 **다중고백(물�
 *갱신: 2026-11-29 (41차 — v1.8.2 인게임: 다중고백 성공 / **느낌표(`!`) 연쇄발동** → 자격 게이트를 **`?` 전용 `ONot`** 으로 수정 → **v1.9.0** 빌드(`185daab6`))*
 *갱신: 2026-11-29 (42차 — save000/save001 비교: `!` 단건 + `?` 다중 확인, 미처리 대기열 없음. 장시간 휴식 후 `?` 정지 증상은 이번에 미재현, 임계 미확정, §7-7)*
 *갱신: 2026-12-01 (56차 — **v1.9.1:** 다중발동에서 '적용(giveGains)=`getLast`' 와 '소비(validatePending)=`getPending`' 이 어긋나던 문제를 `giveGains` op41 1바이트 치환(`getLast`→`getPending`)으로 정합. 정적 4중 검증 통과(`eedda134…`), **인게임 1차 확인: 별 문제 없음**, §7-9)*
+*갱신: 2026-12-11 (92차 — **v1.10.0: 신버전(v1.0.49836, Knights of Fardensa) 대응 재제작.** 게임 갱신으로 HL v4→v7·함수 `findex` 전면 재배치 → 5개 대상 함수를 이름으로 재특정(`onAfterRest` 36622→18221, 게이트 58656→56899, `getPending` 22577→56885, `removePending` 22579→56887, `giveGains` 22588→56929)하고 편집 바이트를 재도출. `ints` 테이블·op 시프트·HL v7 `file_size` 헤더 함정 반영. **수정 동작은 v1.9.1 과 동일.** 빌더 `_conf49836_build.py`, `sha256(N)=8d8014a2…`, jbd 21세그먼트/1237B, ZIP 3,753B. **인게임 정상 작동 확인**, §7-10·§9)*
