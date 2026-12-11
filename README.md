@@ -8,8 +8,8 @@ Queues multiple confessions after a single camp rest, so companions' (?) events 
 
 1. Download the latest `confession-multifire.zip` from this repository's **Releases**.
 2. Run **WTMM** (Wartales Mod Manager) and place the zip into WTMM's `mods` folder (drag-and-drop onto the window also works).
-3. Check this mod in the list and press **Deploy**.
-4. To revert, turn this mod Off in WTMM or delete it (Uninstall).
+3. Check this mod in the list and press **Apply Changes**.
+4. To revert, untick the mod in WTMM and press **Apply Changes**.
 
 > Environment: **WTMM launcher** · **Wartales v1.0.48274** · mod package `confession-multifire.zip` (v1.9.1, id `legbreaker.confession-multifire`)
 
@@ -51,7 +51,7 @@ Afterward, v1.7.0 modified the queue's **consumer side (C2: `getPending`/`remove
 | Method | WTMM **binary delta** `JACKOBBD1` (COPY/ADD, **length-changeable**) — modifies only the single file `hlboot.dat` |
 | File | `mods_jackob\confession-multifire.zip` (v1.9.1, `legbreaker.confession-multifire`) |
 | Result | C1+gate: demonstrated **2** confessions queued per rest (§7) · v1.8.2: no-freeze · multi-confession success · v1.9.0: `!` single + `?` multi confirmed in-game (§7-7) · **v1.9.1: application/consumption target aligned — first in-game check showed no problems (2026-12-01)** |
-| Rollback | Toggle/delete the mod in WTMM (restore vanilla) |
+| Rollback | Untick the mod in WTMM and press **Apply Changes** (restore vanilla) |
 
 Key line:
 > In addition to the vanilla structure of **"rest → generate once → (if generated) reset the counter baseline,"**
@@ -348,7 +348,7 @@ jbd len: 924  segments: 11
 ## 7. In-game verification (success — multi-fire demonstrated)
 
 Install: in WTMM, enable `confession-multifire.zip` (v1.6.0), and
-**turn off/delete the diagnostic patch (`confession-multifire-diag-20x`) and v1.4.0 `confession-daily`**.
+**untick and press Apply Changes for the diagnostic patch (`confession-multifire-diag-20x`) and v1.4.0 `confession-daily`**.
 
 ### 7-1. Measurement (save002 → 1 rest → save003)
 
@@ -630,7 +630,7 @@ That was correct. We measured in the installed build (LIVE) the fact that **appl
 2. **Consumer-side touch (C2) = v1.7.0 caveat.** Up to v1.6.0 we did not touch the consumption logic, but for chain firing, v1.7.0 rewrote `getPending`/`removePending` **length-invariantly**. `patchSaves`/`syncConf`/`validatePending` remain untouched. → Because the consumer side is the **hottest path**, **byte-level SHA verification is essential** (the v1.8.0 freeze was exactly a constant-index encoding mistake at this point, §7-4).
 3. **Finiteness.** 0/1 per call, 3 total → no infinite pending queueing. The cap (3) is unchanged even with the gate relaxation.
 4. **Application safeguard.** The JACKOBBD1 header includes a **baseline SHA-256** → application to a different version is refused.
-5. **Backup/rollback.** Toggling/deleting the mod in WTMM restores vanilla (`CE218FEB…`).
+5. **Backup/rollback.** Unticking the mod in WTMM and pressing **Apply Changes** restores vanilla (`CE218FEB…`).
 
 ---
 

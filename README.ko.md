@@ -8,8 +8,8 @@
 
 1. 이 저장소의 **Releases** 에서 최신 `confession-multifire.zip` 을 내려받는다.
 2. **WTMM**(Wartales Mod Manager)을 실행하고, WTMM 폴더의 `mods` 에 zip 을 넣는다(창에 드래그 앤 드롭도 가능).
-3. 목록에서 이 모드를 체크하고 **Deploy** 를 누른다.
-4. 되돌리려면 WTMM에서 이 모드를 Off 하거나 삭제(Uninstall)한다.
+3. 목록에서 이 모드를 체크하고 **변경 적용** 을 누른다.
+4. 되돌리려면 WTMM에서 이 모드를 체크 해제한 뒤 **변경 적용** 을 누른다.
 
 > 환경: **WTMM 런처** · **Wartales v1.0.48274** · 모드 패키지 `confession-multifire.zip` (v1.9.1, id `legbreaker.confession-multifire`)
 
@@ -53,7 +53,7 @@
 | 방식 | WTMM **바이너리 델타** `JACKOBBD1` (COPY/ADD, **길이 변경 가능**) — `hlboot.dat` 1개 파일만 변경 |
 | 파일 | `mods_jackob\confession-multifire.zip` (v1.9.1, `legbreaker.confession-multifire`) |
 | 결과 | C1+게이트: 휴식 1회 고백 **2건** 적재 실증 (§7) · v1.8.2: 무프리징·다중고백 성공 · v1.9.0: `!` 단건 + `?` 다중 인게임 확인 (§7-7) · **v1.9.1: 적용/소비 대상 정합 — 인게임 1차 확인 별 문제 없음 (2026-12-01)** |
-| 롤백 | WTMM에서 모드 토글/삭제 (vanilla 복원) |
+| 롤백 | WTMM에서 모드 체크 해제 후 **변경 적용** (vanilla 복원) |
 
 핵심 한 줄:
 > 바닐라는 **"휴식 → generate 1회 → (생성됐으면) 카운터 기준선 리셋"** 구조에 더해,
@@ -351,7 +351,7 @@ jbd len: 924  segments: 11
 ## 7. 인게임 검증 (성공 — 다중 발동 실증)
 
 설치: WTMM에서 `confession-multifire.zip`(v1.6.0) 을 활성화하고,
-**진단 패치(`confession-multifire-diag-20x`)와 v1.4.0 `confession-daily` 은 끄기/삭제**한다.
+**진단 패치(`confession-multifire-diag-20x`)와 v1.4.0 `confession-daily` 은 체크 해제한 뒤 변경 적용**한다.
 
 ### 7-1. 실측 (save002 → 휴식 1회 → save003)
 
@@ -633,7 +633,7 @@ v1.8.2 배포본을 사용자가 직접 플레이한 결과 **다중고백(물�
 2. **소비 측 접촉(C2) = v1.7.0 주의점.** v1.6.0까지는 소비 로직을 손대지 않았으나, 연쇄 발동을 위해 v1.7.0이 `getPending`/`removePending` 을 **길이 불변**으로 재작성했다. `patchSaves`/`syncConf`/`validatePending` 은 계속 미접촉. → 소비 측은 **최핫 경로**이므로 **바이트 단위 SHA 검증이 필수**(v1.8.0 프리징이 바로 이 지점의 상수 인덱스 인코딩 실수였다, §7-4).
 3. **유한성.** 호출당 0/1건, 총 3회 → pending 무한 적재 없음. 게이트 완화로도 상한(3건) 불변.
 4. **적용 안전장치.** JACKOBBD1 헤더에 **baseline SHA-256** 포함 → 다른 버전엔 적용 거부.
-5. **백업/롤백.** WTMM에서 모드 **토글/삭제** 시 vanilla(`CE218FEB…`)로 복원.
+5. **백업/롤백.** WTMM에서 모드를 **체크 해제한 뒤 변경 적용** 하면 vanilla(`CE218FEB…`)로 복원.
 
 ---
 
